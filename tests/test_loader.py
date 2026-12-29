@@ -63,6 +63,11 @@ class LoaderTests(unittest.TestCase):
         self.write("berths.json", json.dumps([dict(BERTH, handling_rate=500)]))
         self.assert_rejected("berths.json", 1)
 
+    def test_mixed_berth_with_handling_rate(self):
+        mixed = dict(BERTH, allowed_cargo_types=["container", "coal"], handling_rate=500)
+        self.write("berths.json", json.dumps([mixed]))
+        self.assertEqual(load_scenario(self.dir).berths[0].handling_rate, 500)
+
     def test_too_precise_length(self):
         self.write("vessels.json", json.dumps([dict(VESSEL, loa_m=199.95)]))
         self.assert_rejected("vessels.json", 1)
