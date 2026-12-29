@@ -33,6 +33,13 @@ def settle(
     wait_minutes: int = 0,
     tide_blocked_minutes: int = 0,
 ) -> Account:
+    """Build one vessel's account.
+
+    working_minutes is the TOTAL clock time from work start to completion,
+    including weather, shift and breakdown delays. Do not subtract them first:
+    pass them in weather_minutes, shift_minutes and port_delay_minutes and they
+    are removed here. EventSimulator.times() and shift_minutes() give these.
+    """
     hire = HIRE_PAISE_PER_GRT_HOUR * grt * _started_hours(departure - occupied_from)
     # Hire already counts every hour once, so the surcharge adds 1x to make 2x.
     overstay = HIRE_PAISE_PER_GRT_HOUR * grt * _started_hours(
