@@ -14,3 +14,11 @@ class CraneAllocatorTests(unittest.TestCase):
         states = {c: CraneState(25) for c in RAIL}
         states["C2"].free_at = 100
         self.assertEqual(allocate_cranes(1800, RAIL, states, 0), ("C3", "C4"))
+
+    def test_BR11_cranes_of_two_vessels_do_not_cross(self):
+        states = {c: CraneState(25) for c in RAIL}
+        first = allocate_cranes(1800, RAIL, states, 0)
+        for c in first:
+            states[c].free_at = 100
+        second = allocate_cranes(1800, RAIL, states, 0)
+        self.assertLess(max(map(RAIL.index, first)), min(map(RAIL.index, second)))
