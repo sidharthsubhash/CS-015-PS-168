@@ -247,8 +247,22 @@ def load_berths(path):
     return _load_json(path, _berth)
 
 
-def load_cranes(path):
-    return _load_json(path, _crane)
+def load_cranes(path, berth_ids=None):
+    """berth_ids, in quay order, enables the berth range checks."""
+    if berth_ids is None:
+        return _load_json(path, _crane)
+    order = {berth_id: i for i, berth_id in enumerate(berth_ids)}
+
+    def build(record, index):
+        crane = _crane(record, index)
+        for berth_id in (crane.first_berth, crane.last_berth):
+            if berth_id not in order:
+                raise ValueError(f"crane {crane.id}: unknown berth {berth_id!r}")
+        if order[crane.first_berth] > order[crane.last_berth]:
+            raise ValueError(f"crane {crane.id}: first_berth comes after last_berth")
+        return crane
+
+    return _load_json(path, build)
 
 
 def load_vessels(path):
@@ -322,11 +336,7 @@ def load_events(path, vessel_ids, crane_ids):
 def load_scenario(folder):
     folder = Path(folder)
     berths = load_berths(folder / "berths.json")
-    cranes = load_cranes(folder / "cranes.json")
-    berth_ids = {b.id for b in berths}
-    for crane in cranes:
-        if not {crane.first_berth, crane.last_berth} <= berth_ids:
-            raise LoadError("cranes.json", 1, f"crane {crane.id}: unknown berth")
+    cranes = load_cranes(folder / "cranes.json", [b.id for b in berths])
     vessels = load_vessels(folder / "vessels.json")
     return Scenario(
         berths,
