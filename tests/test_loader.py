@@ -68,6 +68,17 @@ class LoaderTests(unittest.TestCase):
         self.write("berths.json", json.dumps([mixed]))
         self.assertEqual(load_scenario(self.dir).berths[0].handling_rate, 500)
 
+    def test_unknown_berth_reports_crane_line(self):
+        bad = dict(CRANE, id="C2", last_berth="B9")
+        self.write("cranes.json", f"[\n{json.dumps(CRANE)},\n{json.dumps(bad)}\n]")
+        self.assert_rejected("cranes.json", 3)
+
+    def test_reversed_crane_range(self):
+        self.write("berths.json", json.dumps([BERTH, dict(BERTH, id="B2")]))
+        bad = dict(CRANE, first_berth="B2", last_berth="B1")
+        self.write("cranes.json", json.dumps([bad]))
+        self.assert_rejected("cranes.json", 1)
+
     def test_too_precise_length(self):
         self.write("vessels.json", json.dumps([dict(VESSEL, loa_m=199.95)]))
         self.assert_rejected("vessels.json", 1)
