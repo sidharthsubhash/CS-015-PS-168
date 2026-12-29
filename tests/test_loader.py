@@ -54,6 +54,15 @@ class LoaderTests(unittest.TestCase):
         self.write("berths.json", f"[\n{json.dumps(BERTH)},\n{json.dumps(BERTH)}\n]")
         self.assert_rejected("berths.json", 3)
 
+    def test_bulk_berth_without_handling_rate(self):
+        bulk = dict(BERTH, allowed_cargo_types=["coal"])
+        self.write("berths.json", json.dumps([bulk]))
+        self.assert_rejected("berths.json", 1)
+
+    def test_container_berth_with_handling_rate(self):
+        self.write("berths.json", json.dumps([dict(BERTH, handling_rate=500)]))
+        self.assert_rejected("berths.json", 1)
+
     def test_too_precise_length(self):
         self.write("vessels.json", json.dumps([dict(VESSEL, loa_m=199.95)]))
         self.assert_rejected("vessels.json", 1)

@@ -189,6 +189,11 @@ def _berth(r, _order):
     if not isinstance(rails, list) or any(type(p) is not int for p in rails):
         raise ValueError("rail_positions must be a list of integers")
     rate = r.get("handling_rate")
+    bulk = any(c != "container" for c in cargo)
+    if bulk and rate is None:
+        raise ValueError("a bulk berth needs handling_rate")
+    if not bulk and rate is not None:
+        raise ValueError("a container berth must not have handling_rate")
     return Berth(
         _text(r["id"], "id"),
         _positive_scaled(r["length_m"], 10, "length_m"),
