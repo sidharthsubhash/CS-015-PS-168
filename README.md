@@ -1,9 +1,9 @@
 # CS-015-PS-168
 
-Python 3.10+ implementation of the port berth scheduling design. This initial
-slice contains Sidharth's owned modules: tide feasibility, berth fit, and
-priority/queue decisions. The event simulator, crane allocator, input loader,
-reporter, and charges calculator remain separate team modules.
+Python 3.10+ implementation of the port berth scheduling design. The repository
+contains tide feasibility, berth fit, priority/queue decisions, the input
+loader, the reporter and the golden-file test harness. The event simulator,
+crane allocator and charges calculator are not yet in the repository.
 
 All time values are integer minutes from the tide-table epoch. Vessel and berth
 dimensions use integer decimetres; tide levels use integer centimetres. The
